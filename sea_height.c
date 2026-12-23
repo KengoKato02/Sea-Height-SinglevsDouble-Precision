@@ -19,6 +19,7 @@ In this example all four summations give 27.0.
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 // qsort places a before b when the comparison returns a negative number.
 static int ascending_order(const void *a, const void *b)
@@ -37,7 +38,7 @@ static int descending_absolute_order(const void *a, const void *b)
 }
 
 static void print_summation(const char *order, const double *height,
-                            int nx, int ny, int y_first)
+                            int nx, int ny, bool y_first)
 {
  float single_sum = 0.0f;
  double double_sum = 0.0;
@@ -60,37 +61,34 @@ static void print_summation(const char *order, const double *height,
 int main(void)
 {
  int nx, ny;
- if (scanf("%d%d", &nx, &ny) != 2 || nx <= 0 || ny <= 0 ||
-     (size_t)nx > SIZE_MAX / sizeof(double) / ny) {
-  fprintf(stderr, "Invalid sea height dimensions.\n");
-  return 1;
- }
+ scanf("%d%d", &nx, &ny);
 
- // Read the values as doubles so the double sum keeps the input precision.
+ // Allocate memory for sea height data
  size_t n = (size_t)nx * ny;
  double *height = malloc(n * sizeof(double));
- if (height == NULL) {
-  fprintf(stderr, "Could not allocate memory for the sea height data.\n");
-  return 1;
- }
 
+ if (height == NULL)
+  return 1;
+
+ // Read all sea height values
  for (size_t i = 0; i < n; ++i) {
-  if (scanf("%lf", &height[i]) != 1 || !isfinite(height[i])) {
-   fprintf(stderr, "Invalid or missing sea height at position %zu.\n", i + 1);
-   free(height);
-   return 1;
-  }
+  scanf("%lf", &height[i]);
  }
 
  printf("nx = %d, ny = %d\n", nx, ny);
- print_summation("(1) x-direction first", height, nx, ny, 0);
- print_summation("(2) y-direction first", height, nx, ny, 1);
 
- // Sort all nx * ny values together, then add them from beginning to end.
+ // (1) and (2) Sum in the x and y directions
+ print_summation("(1) x-direction first", height, nx, ny, false);
+ print_summation("(2) y-direction first", height, nx, ny, true);
+
+ // (3) Sort in ascending order
  qsort(height, n, sizeof(double), ascending_order);
- print_summation("(3) Ascending", height, nx, ny, 0);
+ print_summation("(3) Ascending", height, nx, ny, false);
+
+ // (4) Sort in descending order of absolute value
  qsort(height, n, sizeof(double), descending_absolute_order);
- print_summation("(4) Descending absolute", height, nx, ny, 0);
+ print_summation("(4) Descending absolute", height, nx, ny, false);
 
  free(height);
+ return 0;
 }
