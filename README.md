@@ -1,4 +1,4 @@
-# (3) - Summation of Sea Height Data
+Summation of Sea Height Data 
 
 KATO Kengo (加藤健吾)
 
